@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruta Ibérica–Alpina · 29 dic 2026 → 20 ene 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --ink:#12171C; --night:#0E141A; --night2:#18222B;
+  --paper:#F1F2EE; --paper2:#E3E6E0; --line:#C9CEC7;
+  --red:#C4142E; --teal:#1F5F5B; --brass:#C9A227; --grey:#6C747B;
+  --disp:'Archivo',system-ui,sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --pad:clamp(16px,4vw,56px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,h4{font-family:var(--disp);font-weight:700;line-height:1.02;margin:0;letter-spacing:-.01em}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--grey);margin:0 0 10px}
+.mono{font-family:var(--mono)}
+section{padding:clamp(40px,7vw,80px) var(--pad)}
+.wrap{max-width:1180px;margin:0 auto}
+a{color:inherit}
+
+/* ---------- HERO ---------- */
+.hero{background:var(--night);color:var(--paper);padding:clamp(28px,6vw,60px) var(--pad) clamp(24px,4vw,40px);position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 64px);pointer-events:none}
+.hero .wrap{position:relative}
+.hero .eyebrow{color:var(--brass)}
+.hero h1{font-size:clamp(38px,8.4vw,92px);font-stretch:112%;text-transform:uppercase;letter-spacing:-.025em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--red);-webkit-text-stroke:0}
+.lede{font-size:clamp(16px,2.1vw,20px);max-width:56ch;color:#C7CFD6;margin:18px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:1px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.14);margin-top:clamp(24px,4vw,36px)}
+.stat{background:var(--night);padding:14px 12px}
+.stat b{display:block;font-family:var(--disp);font-size:clamp(22px,4vw,34px);font-weight:800;font-stretch:110%;line-height:1}
+.stat span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8C979F}
+
+/* ---------- RIBBON (signature) ---------- */
+.ribbon-outer{background:var(--night2);border-top:1px solid rgba(255,255,255,.1);position:sticky;top:0;z-index:900;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.ribbon{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.ribbon-inner{display:flex;align-items:flex-start;padding:16px var(--pad) 14px;min-width:max-content;position:relative}
+.stn{background:none;border:0;color:#D6DDE3;font-family:var(--disp);cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;width:104px;flex:0 0 auto;text-align:center}
+.stn .dot{width:15px;height:15px;border-radius:50%;background:var(--night2);border:3px solid #7C8890;transition:.18s}
+.stn .nm{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-stretch:88%;line-height:1.25}
+.stn .dt{font-family:var(--mono);font-size:9.5px;color:#7C8890;letter-spacing:.06em}
+.stn:hover .dot,.stn.on .dot{border-color:var(--red);background:var(--red);transform:scale(1.18)}
+.stn:hover .nm,.stn.on .nm{color:#fff}
+.stn.on .dt{color:var(--brass)}
+.seg{flex:0 0 auto;width:62px;padding-top:6px;text-align:center;position:relative}
+.seg .bar{height:3px;background:linear-gradient(90deg,#5A656D,#5A656D);margin-bottom:6px}
+.seg[data-m="vuelo"] .bar{background:none;border-top:3px dashed #5A656D;height:0}
+.seg[data-m="bernina"] .bar{background:var(--red)}
+.seg[data-m="tren"] .bar{background:var(--teal)}
+.seg .lb{font-family:var(--mono);font-size:8.5px;color:#79848C;letter-spacing:.05em;line-height:1.3}
+
+/* ---------- MAP ---------- */
+.mapsec{background:var(--night);color:var(--paper)}
+.mapsec .eyebrow{color:var(--brass)}
+.mapsec h2{font-size:clamp(26px,4.6vw,46px);font-stretch:108%;text-transform:uppercase;color:#fff}
+.mapbar{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 14px}
+.chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:8px 13px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#C3CBD2;cursor:pointer;border-radius:999px;transition:.16s}
+.chip.on{background:var(--paper);color:var(--night);border-color:var(--paper)}
+.chip .sw{display:inline-block;width:16px;height:0;border-top:3px solid currentColor;vertical-align:middle;margin-right:7px}
+.chip[data-m="vuelo"] .sw{border-top-style:dashed}
+#map{height:min(66vh,540px);width:100%;background:#1A242D;border:1px solid rgba(255,255,255,.16)}
+.leaflet-container{font-family:var(--mono)}
+.pin{display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%)}
+.pin i{width:13px;height:13px;border-radius:50%;background:var(--red);border:2.5px solid #fff;box-shadow:0 0 0 3px rgba(196,20,46,.3)}
+.pin.base i{background:var(--brass);box-shadow:0 0 0 3px rgba(201,162,39,.3)}
+.pin.alp i{background:#fff;border-color:var(--red)}
+.pin b{margin-top:5px;font-family:var(--disp);font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#fff;background:rgba(14,20,26,.9);padding:2px 6px;white-space:nowrap;border:1px solid rgba(255,255,255,.2)}
+.maphint{font-family:var(--mono);font-size:11px;color:#7E8992;margin-top:12px;letter-spacing:.03em}
+
+/* ---------- SHARED ---------- */
+h2.big{font-size:clamp(26px,4.6vw,46px);font-stretch:108%;text-transform:uppercase}
+.sub{color:var(--grey);max-width:60ch;margin:14px 0 0}
+.rule{height:1px;background:var(--line);margin:28px 0}
+
+/* ---------- CAMBIOS ---------- */
+.chg{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:32px}
+.chg>div{background:var(--paper);padding:22px}
+.chg h4{font-size:15px;font-stretch:104%;text-transform:uppercase;letter-spacing:.02em;margin-bottom:8px}
+.chg p{font-size:14.5px;margin:0;color:#3A434B}
+.chg .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);display:block;margin-bottom:10px}
+.gain{font-family:var(--mono);font-size:12px;color:var(--teal);font-weight:600;display:block;margin-top:10px}
+
+/* ---------- ITINERARIO ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin:26px 0 6px}
+.fchip{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--line);background:transparent;cursor:pointer;border-radius:999px}
+.fchip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.stage{margin-top:34px;scroll-margin-top:130px}
+.stagehd{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.stagehd h3{font-size:clamp(19px,3vw,27px);font-stretch:106%;text-transform:uppercase}
+.stagehd .meta{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--grey);text-transform:uppercase}
+.stagehd .badge{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;background:var(--brass);color:var(--ink);padding:3px 8px;font-weight:600}
+.stagehd .badge.new{background:var(--red);color:#fff}
+.day{border-bottom:1px solid var(--line)}
+.dayhd{width:100%;background:none;border:0;text-align:left;padding:17px 34px 17px 0;cursor:pointer;display:grid;grid-template-columns:74px 1fr;gap:14px;align-items:start;position:relative;font:inherit;color:inherit}
+.dayhd:after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:19px;color:var(--grey)}
+.day.open .dayhd:after{content:"–"}
+.dnum{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--red);padding-top:3px;font-weight:600}
+.dttl{font-family:var(--disp);font-size:16.5px;font-weight:700;font-stretch:102%;line-height:1.28}
+.dsum{font-size:14px;color:var(--grey);margin-top:3px;display:block}
+.daybody{display:none;padding:0 0 22px 88px}
+.day.open .daybody{display:block}
+@media(max-width:640px){.daybody{padding-left:0}}
+.move{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;background:var(--paper2);border-left:3px solid var(--teal);padding:9px 12px;margin-bottom:14px;display:inline-block}
+.move.fly{border-left-color:var(--grey)}
+.move.bex{border-left-color:var(--red)}
+.daybody ul{margin:0;padding-left:19px}
+.daybody li{margin-bottom:7px;font-size:15px}
+.note{margin-top:14px;font-size:13.5px;background:#FBF3E0;border-left:3px solid var(--brass);padding:10px 13px;color:#4A4126}
+.note.warn{background:#FBE9EB;border-left-color:var(--red);color:#5C1A22}
+.note b{font-family:var(--disp);font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:3px}
+
+/* ---------- PRESUPUESTO ---------- */
+.budget{background:var(--paper2)}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:18px;margin:28px 0 0;background:var(--paper);border:1px solid var(--line);padding:22px}
+.ctrl label{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);display:block;margin-bottom:9px}
+.tiers{display:flex;border:1px solid var(--ink)}
+.tiers button{flex:1;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:9px 2px;background:transparent;border:0;cursor:pointer;color:var(--ink)}
+.tiers button.on{background:var(--ink);color:var(--paper)}
+.stepper{display:flex;align-items:center;border:1px solid var(--ink)}
+.stepper button{width:42px;height:38px;background:transparent;border:0;font-size:19px;cursor:pointer;font-family:var(--mono)}
+.stepper span{flex:1;text-align:center;font-family:var(--disp);font-size:19px;font-weight:800}
+.toggles{display:flex;flex-direction:column;gap:9px}
+.tg{display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer}
+.tg input{width:17px;height:17px;accent-color:var(--red);flex:0 0 auto}
+.alojbox{background:var(--paper);border:1px solid var(--line);border-top:0;padding:20px 22px 22px}
+.alojlb{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);display:block;margin-bottom:14px}
+.alojgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:9px 22px}
+.alojrow em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--grey)}
+.alojrow.isfree>span{text-decoration:line-through;opacity:.5}
+.alojrow.isfree>span:after{content:" ya resuelto";text-decoration:none;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);opacity:1;display:inline-block;margin-left:4px}
+.alojnote{font-size:13px;color:var(--grey);margin:16px 0 0;max-width:70ch}
+.headline{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--ink);border:1px solid var(--ink);margin-top:22px}
+.headline>div{background:var(--ink);color:var(--paper);padding:20px}
+.headline>div:nth-child(2){background:var(--red)}
+.headline .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;opacity:.72}
+.headline .v{font-family:var(--disp);font-size:clamp(26px,4.6vw,40px);font-weight:800;font-stretch:106%;line-height:1.06;margin-top:6px}
+.headline .n{font-family:var(--mono);font-size:10.5px;opacity:.65;margin-top:5px}
+table.bd{width:100%;border-collapse:collapse;margin-top:26px;background:var(--paper)}
+table.bd th{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--grey);text-align:right;padding:10px 12px;border-bottom:2px solid var(--ink);font-weight:500}
+table.bd th:first-child{text-align:left}
+table.bd td{padding:11px 12px;border-bottom:1px solid var(--line);font-size:14.5px;text-align:right;vertical-align:top}
+table.bd td:first-child{text-align:left}
+.cat{font-family:var(--disp);font-weight:700;font-size:14.5px}
+.catn{display:block;font-size:12.5px;color:var(--grey);font-family:var(--body);font-weight:400;max-width:46ch}
+.num{font-family:var(--mono);font-size:14px;white-space:nowrap}
+.bar{height:7px;background:var(--paper2);margin-top:7px;max-width:230px;margin-left:auto}
+.bar i{display:block;height:100%;background:var(--teal)}
+tr.tot td{border-bottom:0;border-top:2px solid var(--ink);font-weight:700;padding-top:15px}
+tr.off{opacity:.34}
+.saving{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--teal);padding:18px 20px;margin-top:24px}
+.saving h4{font-size:14px;text-transform:uppercase;letter-spacing:.03em;margin-bottom:9px}
+.saving ul{margin:0;padding-left:19px;font-size:14.5px}
+.saving li{margin-bottom:6px}
+
+/* ---------- CHECKLIST ---------- */
+.cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:30px}
+.cli{background:var(--paper);padding:16px 18px;display:flex;gap:13px;align-items:flex-start;cursor:pointer}
+.cli input{width:19px;height:19px;accent-color:var(--teal);margin-top:2px;flex:0 0 auto}
+.cli .t{font-family:var(--disp);font-weight:700;font-size:14.5px;line-height:1.3}
+.cli .w{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--red);display:block;margin-top:5px}
+.cli.done .t{text-decoration:line-through;opacity:.45}
+.clbar{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);margin-top:16px}
+
+footer{background:var(--night);color:#8E99A1;padding:36px var(--pad);font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;line-height:1.8}
+footer b{color:var(--paper)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+:focus-visible{outline:2.5px solid var(--red);outline-offset:2px}
+/* ---------- BOTÓN IMPRIMIR ---------- */
+.printbtn{position:fixed;right:16px;bottom:16px;z-index:950;display:flex;align-items:center;gap:9px;
+  background:var(--ink);color:var(--paper);border:0;padding:13px 18px;border-radius:999px;cursor:pointer;
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  box-shadow:0 6px 22px rgba(0,0,0,.28)}
+.printbtn:hover{background:var(--red)}
+.printbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+.printonly{display:none}
+.psheet{width:100%;border-collapse:collapse}
+.psheet th{text-align:left;font-family:var(--mono);font-size:8pt;letter-spacing:.12em;text-transform:uppercase;
+  border-bottom:1.5pt solid #000;padding:4px 6px}
+.psheet td{padding:4px 6px;border-bottom:.5pt solid #bbb;font-size:9pt;vertical-align:top}
+.psheet .pd{font-family:var(--mono);font-size:8.5pt;white-space:nowrap}
+.psheet .pb{font-family:var(--disp);font-weight:700;font-size:9pt;white-space:nowrap}
+.psheet .pm{font-family:var(--mono);font-size:8pt;color:#444}
+
+@media print{
+  @page{size:A4;margin:13mm 12mm 15mm}
+  html,body{background:#fff!important;color:#000!important;font-size:10pt;overflow:visible}
+  .ribbon-outer,.mapsec,.filters,.ctrls,.saving,.printbtn,.maphint,.sub{display:none!important}
+  .alojbox{border:0;padding:0;margin-top:3mm}
+  .alojgrid{grid-template-columns:repeat(3,1fr);gap:2px 6mm}
+  .alojrow{font-size:8.5pt}
+  .alojrow input{appearance:none;-webkit-appearance:none;width:10px;height:10px;border:1pt solid #000;border-radius:2px}
+  .alojrow input:checked{background:#000}
+  .alojlb{color:#555;font-size:8pt}
+  .alojnote{font-size:8pt;color:#333}
+  .printonly{display:block!important}
+  section{padding:0 0 7mm!important}
+  .wrap{max-width:none}
+  .hero{background:#fff!important;color:#000!important;padding:0 0 5mm;border-bottom:2.5pt solid #000}
+  .hero:before{display:none}
+  .hero h1{font-size:26pt;color:#000}
+  .hero h1 em{color:#000}
+  .hero .eyebrow,.eyebrow{color:#555}
+  .lede{color:#222;font-size:9.5pt;max-width:none;margin-top:10px}
+  .stats{grid-template-columns:repeat(6,1fr);background:#000;border-color:#000;margin-top:5mm}
+  .stat{background:#fff;padding:6px 8px}
+  .stat b{font-size:14pt;color:#000}
+  .stat span{color:#555;font-size:7pt}
+  h2.big{font-size:16pt;margin-bottom:4mm}
+  .chg{display:block;border:0;background:none;margin-top:4mm;column-count:2;column-gap:9mm}
+  .chg>div{background:none;padding:0 0 3.5mm;break-inside:avoid}
+  .chg h4{font-size:10pt}
+  .chg p{font-size:9pt;color:#000}
+  .chg .tag{color:#000;font-weight:600}
+  .gain{color:#000;font-size:8.5pt;border-left:2pt solid #000;padding-left:6px}
+  .stage{break-inside:avoid;margin-top:5mm}
+  .stagehd{border-bottom:1.5pt solid #000;padding-bottom:5px}
+  .stagehd h3{font-size:13pt}
+  .stagehd .meta{font-size:8.5pt;color:#444}
+  .stagehd .badge{background:none!important;color:#000!important;border:.8pt solid #000;padding:1px 5px}
+  .day{break-inside:avoid;border-bottom:.5pt solid #ccc}
+  .dayhd{padding:7px 0;cursor:default;grid-template-columns:66px 1fr}
+  .dayhd:after{display:none!important}
+  .dnum{color:#000;font-size:8.5pt;font-weight:600}
+  .dttl{font-size:11pt}
+  .dsum{display:none}
+  .daybody{display:block!important;padding:0 0 7px 66px}
+  .move{background:none;border-left:2pt solid #000;padding:3px 8px;font-size:8.5pt;margin-bottom:7px}
+  .daybody li{font-size:9pt;margin-bottom:3px}
+  .note{background:none!important;border-left:2pt solid #000;color:#000;font-size:8.5pt;padding:4px 8px;margin-top:8px}
+  .note.warn{border-left-style:double;border-left-width:4pt}
+  .budget{background:#fff}
+  .headline{grid-template-columns:repeat(4,1fr);background:#000;border-color:#000}
+  .headline>div,.headline>div:nth-child(2){background:#fff!important;color:#000!important;padding:8px 10px}
+  .headline .k{opacity:1;color:#555;font-size:7.5pt}
+  .headline .v{font-size:15pt}
+  .headline .n{opacity:1;color:#555;font-size:7.5pt}
+  table.bd{background:none;margin-top:5mm}
+  table.bd th{border-bottom:1.5pt solid #000;font-size:8pt;padding:5px 6px}
+  table.bd td{font-size:9pt;padding:5px 6px;break-inside:avoid}
+  .catn{font-size:8pt;max-width:52ch}
+  .bar{display:none}
+  tr.off{display:none}
+  .cl{display:block;border:0;background:none;column-count:2;column-gap:9mm;margin-top:4mm}
+  .cli{background:none;padding:4px 0;border-bottom:.5pt dotted #999;break-inside:avoid}
+  .cli input{appearance:none;-webkit-appearance:none;width:11px;height:11px;border:1pt solid #000;border-radius:2px}
+  .cli input:checked{background:#000}
+  .cli.done .t{opacity:1}
+  .cli .t{font-size:9.5pt}
+  .cli .w{color:#555}
+  .clbar{color:#000}
+  footer{background:#fff;color:#333;padding:5mm 0 0;border-top:1.5pt solid #000;font-size:8pt}
+  footer b{color:#000}
+  .rule{background:#000}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Cronograma reestructurado · 9 viajeros</p>
+    <h1>Ruta Ibérica<br>· Alpina <em>2027</em></h1>
+    <p class="lede">Madrid, Andalucía, Budapest, Milán, un día alpino en el Engadina y Barcelona. Entrada y salida por Madrid, tal como están comprados los billetes. Reordenado para cortar zigzags en carretera y ganar tres noches sin alargar el viaje.</p>
+    <div class="stats">
+      <div class="stat"><b>23</b><span>días</span></div>
+      <div class="stat"><b>22</b><span>noches</span></div>
+      <div class="stat"><b>9</b><span>viajeros</span></div>
+      <div class="stat"><b>8</b><span>bases</span></div>
+      <div class="stat"><b>4</b><span>países</span></div>
+      <div class="stat"><b>4</b><span>noches sin costo</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="printonly" id="psheet">
+  <p class="eyebrow">Hoja de ruta · una página</p>
+  <h2 class="big">Resumen para el grupo</h2>
+  <table class="psheet" id="pDays"></table>
+  <p class="eyebrow" style="margin-top:7mm">Transporte entre bases</p>
+  <table class="psheet" id="pSegs"></table>
+</section>
+
+<nav class="ribbon-outer" aria-label="Línea de ruta">
+  <div class="ribbon"><div class="ribbon-inner" id="ribbon"></div></div>
+</nav>
+
+<section class="mapsec">
+  <div class="wrap">
+    <p class="eyebrow">01 · Geografía</p>
+    <h2>Los desplazamientos</h2>
+    <div class="mapbar" id="mapbar"></div>
+    <div id="map"></div>
+    <p class="maphint">Toca un punto del mapa para saltar a esos días. Los filtros de arriba encienden y apagan cada modo de transporte.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">02 · Diagnóstico</p>
+    <h2 class="big">Qué cambié y por qué</h2>
+    <p class="sub">El plan original funcionaba, pero perdía tiempo en tres sitios: el orden de Andalucía, un día muerto el 8 de enero y nueve días en Madrid. De ahí salen las noches para los Alpes.</p>
+    <div class="chg" id="cambios"></div>
+  </div>
+</section>
+
+<section style="background:var(--paper2)">
+  <div class="wrap">
+    <p class="eyebrow">03 · Día a día</p>
+    <h2 class="big">Cronograma</h2>
+    <p class="sub">Toca cualquier día para desplegar el detalle: qué se ve, cómo se llega y qué hay que reservar con antelación.</p>
+    <div class="filters" id="filters"></div>
+    <div id="itin"></div>
+  </div>
+</section>
+
+<section class="budget">
+  <div class="wrap">
+    <p class="eyebrow">04 · Dinero</p>
+    <h2 class="big">Presupuesto</h2>
+    <p class="sub">Estimaciones en euros para el grupo completo, ya sin los vuelos Colombia ⇄ Madrid porque están comprados. Mueve los controles para ver cómo cambia. Son órdenes de magnitud de agosto de 2026, no cotizaciones cerradas: los vuelos internos y el alojamiento son lo que más se mueve.</p>
+    <div class="ctrls">
+      <div class="ctrl">
+        <label for="ppl">Viajeros</label>
+        <div class="stepper"><button id="minus" aria-label="Menos viajeros">–</button><span id="ppl">9</span><button id="plus" aria-label="Más viajeros">+</button></div>
+      </div>
+      <div class="ctrl">
+        <label>Nivel de gasto</label>
+        <div class="tiers" id="tiers">
+          <button data-t="0">Ajustado</button><button data-t="1" class="on">Medio</button><button data-t="2">Cómodo</button>
+        </div>
+      </div>
+      <div class="ctrl">
+        <label>Incluir en el total</label>
+        <div class="toggles">
+          <label class="tg"><input type="checkbox" id="tCar" checked> Alquiler de vehículo</label>
+          <label class="tg"><input type="checkbox" id="tMatch" checked> Entradas del Bernabéu (4 pax)</label>
+        </div>
+      </div>
+    </div>
+    <div class="alojbox">
+      <label class="alojlb">Alojamiento · desmarca las ciudades donde ya tienen dónde dormir</label>
+      <div class="alojgrid" id="alojgrid"></div>
+      <p class="alojnote">Puerto Serrano y Córdoba vienen desmarcados porque el plan original los identifica como alojamiento propio y vivienda familiar. Son las dos únicas ciudades donde el documento menciona estadía propia: si hay más, desmárcalas aquí y el total se recalcula solo.</p>
+    </div>
+    <div class="headline">
+      <div><div class="k">Total del grupo</div><div class="v" id="hTot">—</div><div class="n" id="hTotN"></div></div>
+      <div><div class="k">Por persona</div><div class="v" id="hPP">—</div><div class="n">sin los vuelos ya comprados</div></div>
+      <div><div class="k">Ahorro por alojamiento propio</div><div class="v" id="hSave">—</div><div class="n" id="hSaveN"></div></div>
+      <div><div class="k">Gasto diario por persona</div><div class="v" id="hDay">—</div><div class="n">promedio sobre 23 días</div></div>
+    </div>
+    <table class="bd">
+      <thead><tr><th>Concepto</th><th>Por persona</th><th>Grupo</th></tr></thead>
+      <tbody id="bdBody"></tbody>
+    </table>
+    <div class="saving">
+      <h4>Dónde está el dinero fácil de recortar</h4>
+      <ul>
+        <li><b>Comida.</b> Los 60 € por persona y día del plan original son de restaurante en todas las comidas. Bajar a 45 € en España, cocinando en Puerto Serrano y Córdoba, libera cerca de 2.000 € del grupo sin que se note.</li>
+        <li><b>Trenes regionales el 15 de enero.</b> En invierno el Bernina Express suele quedarse en una ida y vuelta al día, con reserva obligatoria de unos 32 CHF por persona, y su horario no siempre permite volver el mismo día. Los regionales de la RhB recorren exactamente la misma línea, cada hora, sin reserva y con ventanillas que se abren para fotos. Son los que hacen posible la excursión.</li>
+        <li><b>Maletas facturadas.</b> Con 9 personas y 3 vuelos low-cost, el equipaje puede costar tanto como los billetes. Una maleta grande compartida cada dos personas cambia la cifra.</li>
+        <li><b>AVE con antelación.</b> Renfe, Iryo y Ouigo abren venta con meses y las tarifas promocionales para 9 asientos juntos se agotan pronto. Los dos trayectos largos, Granada→Madrid y Barcelona→Madrid, son los que más se benefician.</li>
+        <li><b>Marcar más alojamientos propios.</b> Si además de Puerto Serrano y Córdoba hay estadía resuelta en otra ciudad, desmárcala en la lista de arriba: cada noche de Madrid o Barcelona vale entre 330 y 720 € para el grupo.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">05 · Antelación</p>
+    <h2 class="big">Reservas con fecha límite</h2>
+    <p class="sub">Estas son las que se agotan o suben de precio. El orden es por urgencia. Se guarda lo que marques.</p>
+    <div class="cl" id="cl"></div>
+    <p class="clbar" id="clbar"></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <b>Ruta Ibérica–Alpina · 29 dic 2026 → 20 ene 2027</b><br>
+    Precios y horarios son estimaciones de referencia, no cotizaciones. Verificar antes de comprar: horarios de invierno de la RhB (se publican a mediados de octubre de 2026), fecha definitiva de la jornada de LaLiga, horarios de monumentos el 1 y el 6 de enero, y condiciones de devolución del alquiler en otra ciudad.
+  </div>
+</footer>
+
+<button class="printbtn" id="printbtn">
+  <svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg>
+  Imprimir o guardar PDF
+</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ============ DATOS ============ */
+const CITIES={
+  madrid:{n:'Madrid',c:[40.4168,-3.7038]},
+  serrano:{n:'Puerto Serrano',c:[36.9236,-5.5442]},
+  sevilla:{n:'Sevilla',c:[37.3891,-5.9845]},
+  cordoba:{n:'Córdoba',c:[37.8882,-4.7794]},
+  granada:{n:'Granada',c:[37.1773,-3.5986]},
+  budapest:{n:'Budapest',c:[47.4979,19.0402]},
+  milan:{n:'Milán',c:[45.4642,9.1900]},
+  tirano:{n:'Tirano',c:[46.2189,10.1690]},
+  moritz:{n:'St. Moritz',c:[46.4908,9.8355]},
+  barcelona:{n:'Barcelona',c:[41.3874,2.1686]}
+};
+
+const STAGES=[
+  {id:'s1',city:'madrid',name:'Madrid · llegada',dates:'29–30 dic',nights:2,key:'madrid'},
+  {id:'s2',city:'serrano',name:'Puerto Serrano',dates:'31 dic – 1 ene',nights:2,badge:'Casa propia',key:'serrano'},
+  {id:'s3',city:'sevilla',name:'Sevilla',dates:'2–3 ene',nights:2,key:'sevilla'},
+  {id:'s4',city:'granada',name:'Granada',dates:'4–5 ene',nights:2,key:'granada'},
+  {id:'s5',city:'cordoba',name:'Córdoba',dates:'6–7 ene',nights:2,badge:'Casa familiar',key:'cordoba'},
+  {id:'s6',city:'madrid',name:'Madrid · centro',dates:'8–10 ene',nights:3,key:'madrid'},
+  {id:'s7',city:'budapest',name:'Budapest',dates:'11–13 ene',nights:3,key:'budapest'},
+  {id:'s8',city:'milan',name:'Milán',dates:'14–15 ene',nights:2,badgeNew:'+ St. Moritz',key:'milan'},
+  {id:'s9',city:'barcelona',name:'Barcelona',dates:'16–18 ene',nights:3,key:'barcelona'},
+  {id:'s10',city:'madrid',name:'Madrid · cierre',dates:'19–20 ene',nights:1,key:'madrid'}
+];
+
+const SEGS=[
+  {from:'madrid',to:'serrano',mode:'coche',lb:'coche<br>5h45'},
+  {from:'serrano',to:'sevilla',mode:'coche',lb:'coche<br>1h20'},
+  {from:'sevilla',to:'granada',mode:'coche',lb:'coche<br>2h45'},
+  {from:'granada',to:'cordoba',mode:'coche',lb:'coche<br>2h05'},
+  {from:'cordoba',to:'madrid',mode:'tren',lb:'AVE<br>1h45'},
+  {from:'madrid',to:'budapest',mode:'vuelo',lb:'vuelo<br>3h00'},
+  {from:'budapest',to:'milan',mode:'vuelo',lb:'vuelo<br>1h45'},
+  {from:'milan',to:'barcelona',mode:'vuelo',lb:'vuelo<br>1h50'},
+  {from:'barcelona',to:'madrid',mode:'tren',lb:'AVE<br>2h30'}
+];
+
+/* Excursión de ida y vuelta del 15 de enero (no es etapa, es un día) */
+const EXTRA=[
+  {from:'milan',to:'tirano',mode:'tren',lb:'regional · 2h32'},
+  {from:'tirano',to:'moritz',mode:'bernina',lb:'línea del Bernina · 2h20'}
+];
+
+const MODES={
+  coche:{lb:'Carretera',col:'#C9A227'},
+  tren:{lb:'Tren',col:'#3E9E96'},
+  bernina:{lb:'Bernina Express',col:'#C4142E'},
+  vuelo:{lb:'Vuelo',col:'#9AA6AE'}
+};
+
+const CAMBIOS=[
+  {tag:'Orden',t:'Andalucía en bucle, no en zigzag',p:'El original iba Córdoba → Granada → Sevilla → Córdoba, cruzando la región dos veces. Reordenado a Puerto Serrano → Sevilla → Granada → Córdoba, el recorrido andaluz baja de unos 795 km a 550 km y cada ciudad se visita una sola vez.',g:'−245 km · −2 h 25 al volante'},
+  {tag:'Equipaje',t:'Córdoba, la última parada',p:'Como el equipaje y las compras quedan guardados en la vivienda familiar, Córdoba cierra el bucle andaluz en vez de abrirlo. Allí se recogen los bultos, se devuelve el coche y se sale directo en tren.',g:'Sin viaje de vuelta a por las maletas'},
+  {tag:'Salida',t:'El AVE sale de Córdoba, no de Granada',p:'Córdoba–Madrid son 1 h 45 con frecuencias durante todo el día. Granada–Madrid son 3 h 15 y solo dos o tres trenes diarios, lo que ata el horario del grupo a una única salida.',g:'−1 h 30 de tren y billete más barato'},
+  {tag:'Días muertos',t:'Fuera el 8 de enero original',p:'Ese día solo servía para volver a Córdoba a hacer maletas y devolver el coche. Ahora eso ocurre dentro de la estancia normal en Córdoba, sin quemar una jornada entera.',g:'+1 noche liberada'},
+  {tag:'Calendario',t:'El 6 de enero, a la carretera',p:'Día de Reyes: museos y monumentos con horario reducido o cerrados. Es el mejor día para conducir Granada → Córdoba. Y la Cabalgata se ve la tarde del 5 en Granada, como estaba previsto en el plan original.',g:'Ningún monumento perdido'},
+  {tag:'Ritmo',t:'La Alhambra, un día entero',p:'En el plan original entraba la misma tarde del traslado desde Córdoba. Con Nazaríes de hora fija, Generalife y Alcazaba, el recinto pide entre cuatro y cinco horas sin correr.',g:'Visita completa, sin reloj'},
+  {tag:'Reparto',t:'Madrid pasa de 9 noches a 6',p:'Nueve días en una sola ciudad era desproporcionado. Quedan 2 de llegada, 3 en el centro —que cubren el partido, el tour del Bernabéu, el Prado y una excursión a Toledo o Segovia— y 1 de cierre.',g:'+3 noches para Milán y los Alpes'},
+  {tag:'Aire',t:'Un bucle limpio: Madrid → Budapest → Milán → Barcelona',p:'El original volaba a Budapest y volvía a Barcelona. Encadenando Milán entre medias, los tres saltos son vuelos directos y cortos, sin retroceder ni una vez.',g:'Sin tramos repetidos'},
+  {tag:'Cierre',t:'El viaje vuelve a Madrid',p:'Los billetes intercontinentales son de ida y vuelta por Barajas, así que el recorrido cierra donde empezó. El AVE Barcelona → Madrid se hace la tarde del 19, con noche en Madrid: dejar el traslado y el vuelo transatlántico para el mismo día es el único riesgo que no vale la pena correr.',g:'Cena de despedida en Madrid'},
+  {tag:'Alpes',t:'St. Moritz en el día, Milán como base',p:'Sin noche en Suiza. Dos noches en Milán y una excursión de ida y vuelta en tren el 15 de enero. Se evitan las dos noches más caras del viaje, en plena temporada de esquí.',g:'−2 noches de temporada alta alpina'},
+  {tag:'Barcelona',t:'Se vuela a Barcelona el 16, no el 17',p:'Adelantar el vuelo a la mañana del 16 convierte una tarde de llegada en un día entero de ciudad. Barcelona pasa de dos noches a tres y ya da para el Gótico, todo Gaudí, El Born y Montjuïc sin correr.',g:'+1 día completo en Barcelona'}
+];
+
+const DAYS=[
+ {s:'s1',d:'Mar 29 dic',t:'Llegada a Madrid-Barajas',sum:'Primera tanda. Check-in y calle sin exigirse.',
+  it:['Traslado desde T4 al alojamiento; con equipaje de 9 personas, un traslado privado sale parecido a taxis sueltos.','Puerta del Sol, Plaza Mayor y Mercado de San Miguel para el primer picoteo.','Azotea del Círculo de Bellas Artes al atardecer si el cuerpo aguanta.'],
+  note:{t:'Jet lag',x:'Con vuelo nocturno desde Colombia se llega de mañana. No programar nada con entrada de hora fija este día.'}},
+ {s:'s1',d:'Mié 30 dic',t:'Grupo completo en Madrid',sum:'Llega el resto de la familia. Madrid monumental.',
+  it:['Palacio Real y Catedral de la Almudena por la mañana (el Palacio cierra temprano en invierno).','Gran Vía, Plaza de España y Templo de Debod.','Cena de reencuentro en La Latina, Cava Baja.'],
+  note:{t:'Preparar el 31',x:'Cargar combustible y hacer compra para la cena de Nochevieja antes de salir de Madrid: el 31 por la tarde las tiendas cierran pronto.'}},
+ {s:'s2',d:'Jue 31 dic',t:'Madrid → Puerto Serrano',sum:'Nochevieja en casa.',mv:'Coche · 570 km · ~5 h 45 por A-4 y A-92',mvc:'',
+  it:['Salida sobre las 8:00 con una parada larga a media mañana; llegada a media tarde.','Tarde de instalación y preparación de la cena.','Cena de Nochevieja en familia y uvas.'],
+  note:{t:'La alternativa',x:'Quedarse en Madrid, reservar restaurante y ver la Puerta del Sol. Si eligen esto, el 1 se conduce a Puerto Serrano y todo lo demás corre un día: se pierde una noche en Sevilla o Granada.',w:1}},
+ {s:'s2',d:'Vie 1 ene',t:'Descanso en Puerto Serrano',sum:'Día de reponer. Sierra de Cádiz a la puerta.',
+  it:['Tramo de la Vía Verde de la Sierra: los túneles y el mirador de buitres del Peñón de Zaframagón.','Zahara de la Sierra o Setenil de las Bodegas, a media hora en coche.','Comida en casa; el 1 de enero casi todo cierra.'],
+  note:{t:'Todo cerrado',x:'El 1 de enero no cuentes con restaurantes, gasolineras atendidas ni supermercados. Dejar la nevera lista el 31.'}},
+ {s:'s3',d:'Sáb 2 ene',t:'Puerto Serrano → Sevilla',sum:'Alcázar, Catedral y Plaza de España.',mv:'Coche · 100 km · ~1 h 20',
+  it:['Salida temprano; check-in y a pie desde el primer momento.','Real Alcázar con entrada de hora fija (comprar semanas antes).','Catedral y subida a la Giralda por rampas.','Atardecer en la Plaza de España, que a esa hora es otra cosa.'],
+  note:{t:'Aparcamiento',x:'El centro de Sevilla es de acceso restringido. Reservar plaza en un parking cubierto cercano y no mover el coche hasta el día 4.'}},
+ {s:'s3',d:'Dom 3 ene',t:'Sevilla completa',sum:'Santa Cruz, Setas, Triana y flamenco.',
+  it:['Barrio de Santa Cruz temprano, antes de que se llene: Plaza de Doña Elvira, Pasaje del Agua.','Setas de Sevilla: pasarela mirador y el Antiquarium en la base.','Cruzar el Puente de Triana: Calle Betis, Mercado de Triana y Centro Cerámica.','Flamenco en Triana por la noche, en tablao con reserva.']},
+ {s:'s4',d:'Lun 4 ene',t:'Sevilla → Granada',sum:'El tramo más largo de Andalucía. Tarde en el Albaicín.',mv:'Coche · 250 km · ~2 h 45 por la A-92',
+  it:['Salida después del desayuno; parada opcional en Antequera, que queda a mitad de camino.','Check-in y subida al Albaicín.','Mirador de San Nicolás al atardecer, con la Alhambra y Sierra Nevada de fondo.','Bajada por el Paseo de los Tristes y cena por el Realejo.'],
+  note:{t:'San Nicolás',x:'En enero el sol se pone hacia las 18:15. Subir con 45 minutos de margen y llevar abrigo: el Albaicín está alto y corre el aire.'}},
+ {s:'s4',d:'Mar 5 ene',t:'La Alhambra y la Cabalgata',sum:'Día completo en el recinto y Noche de Reyes en Granada.',
+  it:['Entrada general con hora asignada para los Palacios Nazaríes: esa hora no se negocia, hay que estar antes.','Alcazaba y Torre de la Vela para las vistas.','Generalife y sus jardines de agua.','Por la tarde-noche, la Cabalgata de Reyes Magos por el centro de Granada.'],
+  note:{t:'Entradas de la Alhambra',x:'Se agotan con meses de antelación y son nominativas: hay que dar nombre y documento de cada persona, y llevar el mismo documento el día de la visita. Salir del recinto con tiempo para llegar a la Cabalgata.',w:1}},
+ {s:'s5',d:'Mié 6 ene',t:'Granada → Córdoba',sum:'Día de Reyes: perfecto para carretera.',mv:'Coche · 200 km · ~2 h 05 por la A-45',
+  it:['Salida sin prisa; el 6 los monumentos van con horario festivo, así que no se pierde nada por estar en la carretera.','Instalación en la vivienda familiar.','Tarde de calle: Judería, Calleja de las Flores, Sinagoga por fuera.','Puente Romano y Torre de la Calahorra al atardecer.'],
+  note:{t:'Reyes',x:'La Mezquita-Catedral y los museos tienen horario reducido o cierran el día 6. Todo lo de interior queda para el día 7.'}},
+ {s:'s5',d:'Jue 7 ene',t:'Córdoba completa',sum:'Mezquita, Medina Azahara y organizar el equipaje.',
+  it:['Mezquita-Catedral a primera hora: el bosque de arcos, la Capilla Mayor y, si se puede, la torre del campanario.','Medina Azahara: centro de interpretación y bus lanzadera al yacimiento.','Palacio de Viana y sus 12 patios, o el Alcázar de los Reyes Cristianos.','Tapeo en la Plaza de la Corredera y última noche andaluza.'],
+  note:{t:'El día del equipaje',x:'Córdoba es la última parada andaluza a propósito: aquí se recoge lo que quedó guardado y se rearman las maletas antes del tren. Dejar la tarde con margen para eso y para pesar bultos: los vuelos low-cost de la segunda mitad del viaje no perdonan.'}},
+ {s:'s6',d:'Vie 8 ene',t:'Córdoba → Madrid en AVE',sum:'Se devuelve el coche. Tarde madrileña.',mv:'AVE · 1 h 45 · devolución del alquiler en Córdoba',
+  it:['Tren de media mañana; llegada a Atocha antes del almuerzo.','Tarde: Templo de Debod, Jardines de Sabatini, Plaza de España.','O el Museo del Prado si el cuerpo pide interior.'],
+  note:{t:'Por qué salir por Córdoba',x:'Córdoba–Madrid en AVE es 1 h 45 y tiene muchas más frecuencias que Granada–Madrid, que son 3 h 15 y solo dos o tres trenes al día. Salir por aquí ahorra hora y media de tren, abarata el billete de las 9 personas y deja el coche donde está el equipaje.'}},
+ {s:'s6',d:'Sáb 9 ene',t:'Madrid: museos o excursión',sum:'Prado y Reina Sofía, o Toledo/Segovia en el día.',
+  it:['Opción A: Museo del Prado por la mañana y Reina Sofía por la tarde, con paseo por el Retiro entre medias.','Opción B: Toledo en AVE (33 min) o Segovia (27 min) para acueducto, alcázar y cochinillo.','Cena por Malasaña o Chueca.'],
+  note:{t:'Posible día de partido',x:'LaLiga confirma día y hora de cada jornada unas 3 o 4 semanas antes. El Real Madrid–Levante puede caer viernes 8, sábado 9, domingo 10 o lunes 11. Este bloque de Madrid deja margen para las cuatro opciones; el vuelo a Budapest se compra cuando se confirme.',w:1}},
+ {s:'s6',d:'Dom 10 ene',t:'Bernabéu',sum:'Partido para quien va, tour del estadio para el resto.',
+  it:['Real Madrid vs. Levante en el Santiago Bernabéu.','Tour del estadio (museo, trofeos, banquillos) para quien no vaya al partido, en otra franja horaria.','Retiro por la tarde: Palacio de Cristal y barcas en el Estanque.'],
+  note:{t:'Entradas',x:'La venta oficial abre pocas semanas antes y para 9 asientos juntos hay que ser rápido. El tour del estadio no se puede hacer el mismo día de partido.',w:1}},
+ {s:'s7',d:'Lun 11 ene',t:'Madrid → Budapest',sum:'Vuelo directo. Primera noche en Pest.',mv:'Vuelo directo · ~3 h · Ryanair, Wizz o Iberia',mvc:'fly',
+  it:['Vuelo de mañana o mediodía; traslado en el 100E o metro M3 desde el aeropuerto.','Basílica de San Esteban y la Váci utca.','Cena húngara: gulash, langos y pálinka.'],
+  note:{t:'Frío de verdad',x:'Budapest en enero se mueve entre −3 y 3 °C, bastante más frío que Andalucía. El grupo necesita capa térmica, gorro y guantes desde este día hasta salir de Suiza.'}},
+ {s:'s7',d:'Mar 12 ene',t:'Budapest: las dos orillas',sum:'Parlamento, castillo y baños termales.',
+  it:['Visita guiada al Parlamento con reserva (entradas limitadas por franja y por idioma).','Zapatos en el Muelle del Danubio y Puente de las Cadenas a pie.','Castillo de Buda y Bastión de los Pescadores, subiendo en el funicular.','Tarde en los Baños Széchenyi: piscinas exteriores a 38 °C con el aire helado.'],
+  note:{t:'Széchenyi',x:'Llevar chanclas, gorro de baño no es obligatorio pero sí toalla. La entrada con cabina individual cuesta un poco más y para un grupo de 9 compensa.'}},
+ {s:'s7',d:'Mié 13 ene',t:'Budapest: barrio judío y Danubio',sum:'Gran Sinagoga, Mercado Central y crucero nocturno.',
+  it:['Gran Sinagoga de la calle Dohány, la mayor de Europa, y el Árbol de la Vida.','Mercado Central: paprika, embutidos y artesanía en la planta alta.','Café en el New York Café: hay cola, pero el interior neobarroco merece la espera.','Crucero nocturno por el Danubio con el Parlamento iluminado.']},
+ {s:'s8',d:'Jue 14 ene',t:'Budapest → Milán',sum:'Vuelo de mañana y tarde milanesa completa.',mv:'Vuelo directo · 1 h 45 · Wizz Air o Ryanair a Malpensa',mvc:'fly',
+  it:['Vuelo temprano para tener la tarde entera; Malpensa Express hasta Milano Centrale, unos 50 minutos.','Duomo y subida a las terrazas: se camina sobre el tejado entre pináculos y arbotantes.','Galleria Vittorio Emanuele II, Piazza della Scala y Castello Sforzesco.','Aperitivo en los Navigli o en Brera, que en Milán hace las veces de cena.'],
+  note:{t:'Dormir junto a Centrale',x:'Elegir hotel a pie de Milano Centrale, no en el centro histórico. El día 15 el tren sale de allí a primera hora y con 9 personas cada traslado extra cuesta 40 minutos de sueño.'}},
+ {s:'s8',d:'Vie 15 ene',t:'Excursión a St. Moritz',sum:'Ida y vuelta en tren en el día. Lago de Como, paso Bernina y Engadina.',mv:'Tren · ~5 h por trayecto · Milán → Tirano → St. Moritz y regreso',mvc:'bex',
+  it:['Primer tren de la mañana desde Milano Centrale a Tirano, unos 12,50 € por persona, 2 h 32. Sentarse a la izquierda: el trayecto bordea el lago de Como.','En Tirano se cruza la plaza y se cambia de estación y de país.','Tirano → St. Moritz por la línea del Bernina: 55 túneles, 196 puentes, el viaducto helicoidal de Brusio, el Lago Bianco y el paso a 2.253 m.','Unas cuatro horas en St. Moritz: el lago congelado, la Via Serlas, un funicular corto a Corviglia y almuerzo.','Regreso a media tarde por la misma línea; llegada a Milán ya de noche.'],
+  note:{t:'El día largo del viaje',x:'Son unas 10 horas de tren para unas 4 en St. Moritz, y al día siguiente hay vuelo por la mañana. Si el grupo prefiere algo más suave, dar la vuelta en Alp Grüm u Ospizio Bernina —el tramo más espectacular de toda la línea— recorta hora y media y deja la tarde libre en Milán.',w:1}},
+ {s:'s9',d:'Sáb 16 ene',t:'Milán → Barcelona',sum:'Vuelo de mañana. Tarde y noche en el Gótico.',mv:'Vuelo directo · 1 h 50 · desde Malpensa o Bergamo',mvc:'fly',
+  it:['Vuelo de mañana o mediodía; con equipaje ya hecho la noche anterior.','Las Ramblas, Plaza de Cataluña y Mercado de La Boquería.','Barrio Gótico al atardecer: Catedral con las 13 ocas del claustro, Plaza del Rey, Plaza Sant Jaume.','Cena por El Born.'],
+  note:{t:'Vuelo temprano',x:'Después de la excursión del 15, el traslado a Malpensa se hace con el grupo cansado. Reservar el vuelo a partir de las 10:00 y dejar las maletas listas la noche anterior.'}},
+ {s:'s9',d:'Dom 17 ene',t:'Barcelona: Gaudí de punta a punta',sum:'Sagrada Familia, Passeig de Gràcia y Park Güell.',
+  it:['Sagrada Familia a primera hora con entrada de hora fija; la luz de la mañana entra por los vitrales del lado este.','Passeig de Gràcia: Casa Batlló y La Pedrera, aunque sea por fuera.','Park Güell al mediodía, con acceso horario reservado.','Tarde libre en el Eixample o Casa Vicens, que casi nadie visita.'],
+  note:{t:'Domingo',x:'La Sagrada Familia reserva franjas para culto los domingos por la mañana y el Park Güell se llena. Comprar ambas entradas el mismo día que se abra la venta y coger la primera hora.'}},
+ {s:'s9',d:'Lun 18 ene',t:'Barcelona: mar, montaña y El Born',sum:'Santa María del Mar, Montjuïc y la Barceloneta.',
+  it:['Basílica de Santa María del Mar y el Museo Picasso, en palacios medievales de El Born.','Parque de la Ciudadela y Arco de Triunfo.','Montjuïc: MNAC, castillo y vistas del puerto; el Poble Espanyol si queda tiempo.','Atardecer en la Barceloneta, o los Búnkers del Carmel para la panorámica de 360°.']},
+ {s:'s10',d:'Mar 19 ene',t:'Barcelona → Madrid',sum:'Mañana catalana, AVE por la tarde, despedida en Madrid.',mv:'AVE, Iryo u Ouigo · 2 h 30 · salida a media tarde',
+  it:['Mañana libre: compras de rebajas en el Portal de l\'Àngel o lo que haya quedado pendiente.','Almuerzo temprano y traslado a Sants.','AVE a Atocha; check-in en Madrid.','Última vuelta por Gran Vía y gran cena de despedida del grupo.'],
+  note:{t:'Reservar el tren con meses',x:'Renfe, Iryo y Ouigo abren venta con antelación y las tarifas promocionales para 9 asientos juntos se agotan pronto. Es el billete de tren más caro del viaje si se compra tarde.',w:1}},
+ {s:'s10',d:'Mié 20 ene',t:'Madrid → Colombia',sum:'Check-out y vuelo de regreso desde Barajas.',mv:'Vuelo intercontinental desde Adolfo Suárez Madrid-Barajas',mvc:'fly',
+  it:['Check-out y traslado a Barajas con 3 horas de antelación; con 9 personas y maletas, un traslado privado evita el rompecabezas del metro.','Devolución de IVA en el aeropuerto si hubo compras importantes: hay que hacerlo antes de facturar.'],
+  note:{t:'Por qué la noche del 19 en Madrid',x:'Hacer el AVE desde Barcelona la misma mañana del vuelo transatlántico deja el viaje a merced de una incidencia ferroviaria. Con los billetes ya comprados de ida y vuelta por Barajas, no hay margen para perder ese avión.'}}
+];
+
+/* Alojamiento noche a noche. free = ya lo tienen resuelto (identificado en el plan original) */
+const ALOJ=[
+  {k:'a1',n:'Madrid · 29–30 dic',nt:2,r:[380,520,800],free:0},
+  {k:'a2',n:'Puerto Serrano · 31 dic–1 ene',nt:2,r:[300,420,650],free:1},
+  {k:'a3',n:'Sevilla · 2–3 ene',nt:2,r:[300,420,650],free:0},
+  {k:'a4',n:'Granada · 4–5 ene',nt:2,r:[290,400,620],free:0},
+  {k:'a5',n:'Córdoba · 6–7 ene',nt:2,r:[280,390,600],free:1},
+  {k:'a6',n:'Madrid · 8–10 ene',nt:3,r:[330,450,700],free:0},
+  {k:'a7',n:'Budapest · 11–13 ene',nt:3,r:[220,320,520],free:0},
+  {k:'a8',n:'Milán · 14–15 ene',nt:2,r:[300,420,680],free:0},
+  {k:'a9',n:'Barcelona · 16–18 ene',nt:3,r:[330,460,720],free:0},
+  {k:'a10',n:'Madrid · 19 ene',nt:1,r:[330,450,700],free:0}
+];
+
+/* Presupuesto: [ajustado, medio, cómodo] */
+const B={
+  vuelos:{n:'Vuelos internos (3 tramos)',d:'Madrid→Budapest, Budapest→Milán, Milán→Barcelona. Low-cost con maleta facturada incluida.',pp:[180,290,510],per:'pp'},
+  trenes:{n:'Trenes',d:'AVE Córdoba→Madrid (1 h 45), AVE Barcelona→Madrid, la ida y vuelta Milán–Tirano–St. Moritz del 15 de enero y el Malpensa Express ×2.',pp:[168,255,325],per:'pp'},
+  coche:{n:'Vehículo de alquiler',d:'Furgoneta de 8–9 plazas, 8 días, recogida en Madrid y devolución en Córdoba. Incluye seguro a todo riesgo, recargo one-way, combustible y parkings urbanos.',grp:[1010,1500,2140],per:'grp'},
+  aloj:{n:'Alojamiento',d:'22 noches. Solo se cuentan las ciudades marcadas como pendientes en la lista de arriba.',aloj:1},
+  comida:{n:'Comida',d:'23 días. España 40/60/85 €, Hungría 30/45/70 €, Italia 45/65/95 €, Suiza 70/100/150 € por persona y día.',pp:[925,1380,1990],per:'pp'},
+  entradas:{n:'Entradas y experiencias',d:'Alhambra, Alcázar, Mezquita, Medina Azahara, Parlamento de Budapest, Széchenyi, terrazas del Duomo, funicular de Corviglia, Sagrada Familia, Park Güell, flamenco y tour del Bernabéu.',pp:[245,330,445],per:'pp'},
+  partido:{n:'Entradas del Bernabéu',d:'Real Madrid vs. Levante para 4 personas.',grp:[360,640,1200],per:'grp'},
+  urbano:{n:'Transporte urbano',d:'Metro, autobuses, taxis puntuales y traslados de aeropuerto en las siete ciudades.',pp:[120,190,300],per:'pp'},
+  seguro:{n:'Seguro, eSIM y varios',d:'Seguro de viaje con cobertura médica en Schengen y Suiza, datos móviles, propinas y consignas.',pp:[80,125,205],per:'pp'},
+  buffer:{n:'Colchón de imprevistos',d:'8 % sobre todo lo anterior. Cambios de tren, un día de lluvia, una comida de más.',calc:1}
+};
+
+const CHECK=[
+  {t:'Alhambra · Palacios Nazaríes',w:'3–4 meses antes · nominativas'},
+  {t:'Alojamiento en Madrid 29–30 dic',w:'Cuanto antes · Nochevieja'},
+  {t:'Real Alcázar de Sevilla',w:'4–6 semanas antes'},
+  {t:'Sagrada Familia y Park Güell',w:'4–8 semanas antes'},
+  {t:'Il Cenacolo · Santa Maria delle Grazie',w:'Opcional · solo si sobra la tarde del 14'},
+  {t:'Parlamento de Budapest',w:'4–6 semanas · cupo por idioma'},
+  {t:'Furgoneta 8–9 plazas · Madrid→Córdoba',w:'2–3 meses · comparar recargo one-way'},
+  {t:'AVE Córdoba→Madrid y Barcelona→Madrid',w:'Al abrir venta · 9 asientos juntos'},
+  {t:'Trenes del 15 ene · Milán–Tirano–St. Moritz',w:'Horarios suizos desde octubre de 2026'},
+  {t:'Entradas Real Madrid vs. Levante',w:'Al confirmarse la jornada'},
+  {t:'Tour del Bernabéu para 9',w:'3–4 semanas antes'},
+  {t:'Seguro de viaje del grupo',w:'Antes de salir · cobertura Suiza incluida'}
+];
+
+/* ============ RIBBON ============ */
+const rib=document.getElementById('ribbon');
+STAGES.forEach((s,i)=>{
+  if(i>0){const sg=SEGS[i-1];const d=document.createElement('div');d.className='seg';d.dataset.m=sg.mode;
+    d.innerHTML='<div class="bar"></div><div class="lb">'+sg.lb+'</div>';rib.appendChild(d);}
+  const b=document.createElement('button');b.className='stn';b.dataset.s=s.id;
+  b.innerHTML='<span class="dot"></span><span class="nm">'+s.name.replace(' · ','<br>')+'</span><span class="dt">'+s.dates+'</span>';
+  b.onclick=()=>goStage(s.id);rib.appendChild(b);
+});
+function goStage(id){
+  document.querySelectorAll('.fchip').forEach(c=>c.classList.toggle('on',c.dataset.f==='all'));
+  document.querySelectorAll('.stage').forEach(x=>x.style.display='');
+  const el=document.getElementById(id); if(el) el.scrollIntoView({block:'start'});
+  document.querySelectorAll('.stn').forEach(x=>x.classList.toggle('on',x.dataset.s===id));
+}
+
+/* ============ MAPA ============ */
+let map,layers={};
+try{
+  map=L.map('map',{scrollWheelZoom:false,attributionControl:true}).setView([43.2,4.0],4.4);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+    attribution:'&copy; OpenStreetMap &copy; CARTO',subdomains:'abcd',maxZoom:12
+  }).addTo(map);
+  Object.keys(MODES).forEach(m=>{layers[m]=L.layerGroup().addTo(map)});
+  const arc=(a,b,bend)=>{
+    const pts=[],n=48,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+    const dx=b[1]-a[1],dy=b[0]-a[0],len=Math.hypot(dx,dy)||1;
+    const cx=mx+(-dx/len)*len*bend, cy=my+(dy/len)*len*bend;
+    for(let i=0;i<=n;i++){const t=i/n,u=1-t;
+      pts.push([u*u*a[0]+2*u*t*cx+t*t*b[0], u*u*a[1]+2*u*t*cy+t*t*b[1]]);}
+    return pts;
+  };
+  SEGS.forEach(s=>{
+    const A=CITIES[s.from].c,Z=CITIES[s.to].c,M=MODES[s.mode];
+    const bend=s.mode==='vuelo'?0.16:0.05;
+    L.polyline(arc(A,Z,bend),{color:M.col,weight:s.mode==='bernina'?4:2.6,opacity:.92,
+      dashArray:s.mode==='vuelo'?'7,8':null,lineCap:'round'})
+      .bindTooltip(CITIES[s.from].n+' → '+CITIES[s.to].n+' · '+s.lb.replace('<br>',' '),{sticky:true})
+      .addTo(layers[s.mode]);
+  });
+  // excursión de un día del 15 de enero, ida y vuelta
+  EXTRA.forEach(s=>{
+    const M=MODES[s.mode];
+    L.polyline(arc(CITIES[s.from].c,CITIES[s.to].c,0.05),{color:M.col,weight:s.mode==='bernina'?4:2.6,opacity:.9,dashArray:'2,7',lineCap:'round'})
+      .bindTooltip('Excursión 15 ene · '+CITIES[s.from].n+' ⇄ '+CITIES[s.to].n+' · '+s.lb,{sticky:true})
+      .addTo(layers[s.mode]);
+  });
+
+  Object.keys(CITIES).forEach(k=>{
+    const c=CITIES[k], st=STAGES.find(s=>s.city===k);
+    const cls=k==='moritz'?'alp':(k==='serrano'||k==='cordoba'?'base':'');
+    const m=L.marker(c.c,{icon:L.divIcon({className:'',html:'<span class="pin '+cls+'"><i></i><b>'+c.n+'</b></span>',iconSize:[0,0]})}).addTo(map);
+    if(st) m.on('click',()=>goStage(st.id));
+    else if(k==='moritz'||k==='tirano') m.on('click',()=>goStage('s8'));
+  });
+}catch(e){document.getElementById('map').innerHTML='<p style="color:#8E99A1;font-family:var(--mono);padding:24px;font-size:12px">El mapa no pudo cargarse. El diagrama de ruta de la parte superior cubre la misma información.</p>';}
+
+const mb=document.getElementById('mapbar');
+Object.keys(MODES).forEach(m=>{
+  const b=document.createElement('button');b.className='chip on';b.dataset.m=m;
+  b.innerHTML='<span class="sw" style="color:'+MODES[m].col+'"></span>'+MODES[m].lb;
+  b.onclick=()=>{const on=b.classList.toggle('on');
+    if(!layers[m])return; on?layers[m].addTo(map):map.removeLayer(layers[m]);};
+  mb.appendChild(b);
+});
+
+/* ============ CAMBIOS ============ */
+document.getElementById('cambios').innerHTML=CAMBIOS.map(c=>
+ '<div><span class="tag">'+c.tag+'</span><h4>'+c.t+'</h4><p>'+c.p+'</p><span class="gain">'+c.g+'</span></div>').join('');
+
+/* ============ ITINERARIO ============ */
+const itin=document.getElementById('itin');
+STAGES.forEach(s=>{
+  const sec=document.createElement('div');sec.className='stage';sec.id=s.id;sec.dataset.city=s.city;
+  let bg='';
+  if(s.badgeNew)bg='<span class="badge new">'+s.badgeNew+'</span>';
+  else if(s.badge)bg='<span class="badge">'+s.badge+'</span>';
+  sec.innerHTML='<div class="stagehd"><h3>'+s.name+'</h3><span class="meta">'+s.dates+' · '+s.nights+' '+(s.nights===1?'noche':'noches')+'</span>'+bg+'</div>';
+  DAYS.filter(d=>d.s===s.id).forEach(d=>{
+    const el=document.createElement('div');el.className='day';
+    let mv=d.mv?'<div class="move '+(d.mvc||'')+'">'+d.mv+'</div>':'';
+    let nt=d.note?'<div class="note'+(d.note.w?' warn':'')+'"><b>'+d.note.t+'</b>'+d.note.x+'</div>':'';
+    el.innerHTML='<button class="dayhd"><span class="dnum">'+d.d+'</span><span><span class="dttl">'+d.t+'</span><span class="dsum">'+d.sum+'</span></span></button>'+
+      '<div class="daybody">'+mv+'<ul>'+d.it.map(i=>'<li>'+i+'</li>').join('')+'</ul>'+nt+'</div>';
+    el.querySelector('.dayhd').onclick=()=>el.classList.toggle('open');
+    sec.appendChild(el);
+  });
+  itin.appendChild(sec);
+});
+const fl=document.getElementById('filters');
+[{f:'all',l:'Todo el viaje'},{f:'es',l:'España'},{f:'hu',l:'Budapest'},{f:'alp',l:'Milán y Alpes'}].forEach((o,i)=>{
+  const b=document.createElement('button');b.className='fchip'+(i===0?' on':'');b.dataset.f=o.f;b.textContent=o.l;
+  b.onclick=()=>{document.querySelectorAll('.fchip').forEach(x=>x.classList.toggle('on',x===b));
+    const es=['madrid','serrano','sevilla','cordoba','granada','barcelona'],alp=['milan','moritz'];
+    document.querySelectorAll('.stage').forEach(st=>{const c=st.dataset.city;
+      let show=o.f==='all'||(o.f==='es'&&es.includes(c))||(o.f==='hu'&&c==='budapest')||(o.f==='alp'&&alp.includes(c));
+      st.style.display=show?'':'none';});};
+  fl.appendChild(b);
+});
+
+/* ============ PRESUPUESTO ============ */
+let P=9,T=1,opt={coche:1,partido:1},freeA={};
+ALOJ.forEach(a=>freeA[a.k]=a.free);
+const eur=n=>'€'+Math.round(n).toLocaleString('es-ES');
+
+const ag=document.getElementById('alojgrid');
+ALOJ.forEach(a=>{
+  const l=document.createElement('label');l.className='tg alojrow';l.dataset.k=a.k;
+  l.innerHTML='<input type="checkbox"'+(a.free?'':' checked')+'><span>'+a.n+' <em>'+a.nt+(a.nt===1?' noche':' noches')+'</em></span>';
+  l.querySelector('input').onchange=e=>{freeA[a.k]=e.target.checked?0:1;l.classList.toggle('isfree',!e.target.checked);calc();};
+  if(a.free)l.classList.add('isfree');
+  ag.appendChild(l);
+});
+
+function scale(){return 0.55+0.45*P/9;}
+function alojCalc(){
+  let pay=0,saved=0,nP=0,nF=0;
+  ALOJ.forEach(a=>{const c=a.r[T]*a.nt*scale();
+    if(freeA[a.k]){saved+=c;nF+=a.nt;}else{pay+=c;nP+=a.nt;}});
+  return {pay,saved,nP,nF};
+}
+function calc(){
+  const A=alojCalc();const rows=[];let sub=0;
+  for(const k in B){
+    const b=B[k];if(b.calc)continue;
+    let g;
+    if(b.aloj) g=A.pay;
+    else if(b.per==='pp') g=b.pp[T]*P;
+    else g=b.grp[T]*(k==='coche'&&P>9?1.7:1);
+    const on=!(k==='coche'&&!opt.coche)&&!(k==='partido'&&!opt.partido);
+    if(on) sub+=g;
+    rows.push({k,n:b.n,d:b.d,g,on});
+  }
+  const buf=sub*0.08; sub+=buf;
+  rows.push({k:'buffer',n:B.buffer.n,d:B.buffer.d,g:buf,on:true});
+  const max=Math.max(...rows.filter(r=>r.on).map(r=>r.g));
+  document.getElementById('bdBody').innerHTML=rows.map(r=>
+    '<tr class="'+(r.on?'':'off')+'"><td><span class="cat">'+r.n+'</span><span class="catn">'+r.d+'</span></td>'+
+    '<td class="num">'+(r.on?eur(r.g/P):'—')+'</td>'+
+    '<td class="num">'+(r.on?eur(r.g):'excluido')+
+    (r.on?'<span class="bar"><i style="width:'+(r.g/max*100)+'%"></i></span>':'')+'</td></tr>').join('')+
+    '<tr class="tot"><td><span class="cat">Total en destino</span></td><td class="num">'+eur(sub/P)+'</td><td class="num">'+eur(sub)+'</td></tr>';
+  document.getElementById('hTot').textContent=eur(sub);
+  document.getElementById('hTotN').textContent=P+' viajeros · 23 días · vuelos Colombia ya comprados';
+  document.getElementById('hPP').textContent=eur(sub/P);
+  document.getElementById('hSave').textContent=eur(A.saved);
+  document.getElementById('hSaveN').textContent=A.nF+' de 22 noches sin costo';
+  document.getElementById('hDay').textContent=eur(sub/P/23);
+  save();
+}
+document.getElementById('plus').onclick=()=>{if(P<16){P++;document.getElementById('ppl').textContent=P;calc();}};
+document.getElementById('minus').onclick=()=>{if(P>2){P--;document.getElementById('ppl').textContent=P;calc();}};
+document.querySelectorAll('#tiers button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tiers button').forEach(x=>x.classList.toggle('on',x===b));T=+b.dataset.t;calc();});
+const map3={tCar:'coche',tMatch:'partido'};
+Object.keys(map3).forEach(id=>document.getElementById(id).onchange=e=>{opt[map3[id]]=e.target.checked?1:0;calc();});
+
+/* ============ CHECKLIST ============ */
+const cl=document.getElementById('cl');let done={};
+CHECK.forEach((c,i)=>{
+  const l=document.createElement('label');l.className='cli';l.dataset.i=i;
+  l.innerHTML='<input type="checkbox"><span><span class="t">'+c.t+'</span><span class="w">'+c.w+'</span></span>';
+  l.querySelector('input').onchange=e=>{done[i]=e.target.checked;l.classList.toggle('done',e.target.checked);clbar();save();};
+  cl.appendChild(l);
+});
+function clbar(){const n=Object.values(done).filter(Boolean).length;
+  document.getElementById('clbar').textContent=n+' de '+CHECK.length+' reservas resueltas';}
+
+/* ============ PERSISTENCIA ============ */
+async function save(){try{await window.storage.set('viaje2027b',JSON.stringify({P,T,opt,done,freeA}));}catch(e){}}
+async function load(){
+  try{const r=await window.storage.get('viaje2027b');if(!r)return;const d=JSON.parse(r.value);
+    P=d.P||9;T=(d.T??1);opt=d.opt||opt;done=d.done||{};freeA=d.freeA||freeA;
+    document.getElementById('ppl').textContent=P;
+    document.querySelectorAll('#tiers button').forEach(x=>x.classList.toggle('on',+x.dataset.t===T));
+    Object.keys(map3).forEach(id=>document.getElementById(id).checked=!!opt[map3[id]]);
+    document.querySelectorAll('.alojrow').forEach(l=>{const f=!!freeA[l.dataset.k];
+      l.querySelector('input').checked=!f;l.classList.toggle('isfree',f);});
+    document.querySelectorAll('.cli').forEach(l=>{const i=l.dataset.i;
+      if(done[i]){l.querySelector('input').checked=true;l.classList.add('done');}});
+  }catch(e){}
+}
+(async()=>{await load();calc();clbar();})();
+
+/* ============ VISTA IMPRIMIBLE ============ */
+document.getElementById('pDays').innerHTML=
+ '<thead><tr><th style="width:74px">Fecha</th><th style="width:92px">Base</th><th style="width:150px">Desplazamiento</th><th>Plan del día</th></tr></thead><tbody>'+
+ DAYS.map(d=>{const st=STAGES.find(s=>s.id===d.s);
+   return '<tr><td class="pd">'+d.d+'</td><td class="pb">'+CITIES[st.city].n+'</td>'+
+   '<td class="pm">'+(d.mv?d.mv.split(' · ').slice(0,2).join(' · '):'—')+'</td>'+
+   '<td><b>'+d.t+'</b> · '+d.sum+'</td></tr>';}).join('')+'</tbody>';
+
+document.getElementById('pSegs').innerHTML=
+ '<thead><tr><th style="width:210px">Tramo</th><th style="width:130px">Modo</th><th>Notas</th></tr></thead><tbody>'+
+ SEGS.map(s=>'<tr><td class="pb">'+CITIES[s.from].n+' → '+CITIES[s.to].n+'</td>'+
+   '<td class="pm">'+s.lb.replace('<br>',' · ')+'</td>'+
+   '<td class="pm">'+MODES[s.mode].lb+'</td></tr>').join('')+
+ EXTRA.map(s=>'<tr><td class="pb">'+CITIES[s.from].n+' ⇄ '+CITIES[s.to].n+'</td>'+
+   '<td class="pm">'+s.lb+'</td><td class="pm">Excursión del 15 ene · ida y vuelta</td></tr>').join('')+
+ '<tr><td class="pb">Madrid → Colombia</td><td class="pm">vuelo · 20 ene</td><td class="pm">Desde Barajas · billete ya comprado</td></tr></tbody>';
+
+function prepPrint(){
+  document.querySelectorAll('.fchip').forEach(c=>c.classList.toggle('on',c.dataset.f==='all'));
+  document.querySelectorAll('.stage').forEach(s=>s.style.display='');
+  document.querySelectorAll('.day').forEach(d=>d.classList.add('open'));
+}
+document.getElementById('printbtn').onclick=()=>{prepPrint();setTimeout(()=>window.print(),120);};
+window.addEventListener('beforeprint',prepPrint);
+
+/* ribbon activo al hacer scroll */
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)
+  document.querySelectorAll('.stn').forEach(x=>x.classList.toggle('on',x.dataset.s===e.target.id));});},
+  {rootMargin:'-140px 0px -60% 0px'});
+document.querySelectorAll('.stage').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
